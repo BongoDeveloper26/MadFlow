@@ -1,0 +1,3 @@
+# Fase 0: ingesta y exploración de la API de la EMT
+requests>=2.32
+python-dotenv>=1.0

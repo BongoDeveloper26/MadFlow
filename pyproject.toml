@@ -1,0 +1,16 @@
+# Configuración de las herramientas de calidad de código (no es un paquete instalable)
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W: estilo (pycodestyle) | F: errores reales (pyflakes)
+select = ["E", "F", "W"]
+# E741: nombres como "l" (se usa para "líneas" en bucles cortos)
+# W291, W292, W293: espacios al final de línea (cosméticos, aparecen fácil en Windows)
+ignore = ["E741", "W291", "W292", "W293"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
