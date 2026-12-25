@@ -1,0 +1,114 @@
+{
+  "generado": "2026-12-25T23:58:36",
+  "paradas_por_sentido": 3,
+  "paradas": [
+    {
+      "linea": "27",
+      "sentido": 1,
+      "orden": 1,
+      "parada": 86,
+      "nombre": "Embajadores",
+      "lon": -3.7024170698747,
+      "lat": 40.4054345871168
+    },
+    {
+      "linea": "27",
+      "sentido": 1,
+      "orden": 2,
+      "parada": 62,
+      "nombre": "Castellana-Ministerio Interior",
+      "lon": -3.68907087764756,
+      "lat": 40.4292626043241
+    },
+    {
+      "linea": "27",
+      "sentido": 1,
+      "orden": 3,
+      "parada": 5602,
+      "nombre": "Plaza Castilla",
+      "lon": -3.68928482790594,
+      "lat": 40.4667252428371
+    },
+    {
+      "linea": "27",
+      "sentido": 2,
+      "orden": 1,
+      "parada": 5602,
+      "nombre": "Plaza Castilla",
+      "lon": -3.68928482790594,
+      "lat": 40.4667252428371
+    },
+    {
+      "linea": "27",
+      "sentido": 2,
+      "orden": 2,
+      "parada": 57,
+      "nombre": "Emilio Castelar",
+      "lon": -3.68926359716893,
+      "lat": 40.4350137172231
+    },
+    {
+      "linea": "27",
+      "sentido": 2,
+      "orden": 3,
+      "parada": 86,
+      "nombre": "Embajadores",
+      "lon": -3.7024170698747,
+      "lat": 40.4054345871168
+    },
+    {
+      "linea": "44",
+      "sentido": 1,
+      "orden": 1,
+      "parada": 5572,
+      "nombre": "Callao",
+      "lon": -3.70841780624729,
+      "lat": 40.420862059449
+    },
+    {
+      "linea": "44",
+      "sentido": 1,
+      "orden": 2,
+      "parada": 2390,
+      "nombre": "San Francisco de Sales",
+      "lon": -3.71441077997028,
+      "lat": 40.4412531814905
+    },
+    {
+      "linea": "44",
+      "sentido": 1,
+      "orden": 3,
+      "parada": 3895,
+      "nombre": "Marqués de Viana",
+      "lon": -3.70597158140257,
+      "lat": 40.464169747455
+    },
+    {
+      "linea": "44",
+      "sentido": 2,
+      "orden": 1,
+      "parada": 3895,
+      "nombre": "Marqués de Viana",
+      "lon": -3.70597158140257,
+      "lat": 40.464169747455
+    },
+    {
+      "linea": "44",
+      "sentido": 2,
+      "orden": 2,
+      "parada": 2395,
+      "nombre": "Ibáñez Ibero",
+      "lon": -3.71064388590244,
+      "lat": 40.4463484280195
+    },
+    {
+      "linea": "44",
+      "sentido": 2,
+      "orden": 3,
+      "parada": 5572,
+      "nombre": "Callao",
+      "lon": -3.70841780624729,
+      "lat": 40.420862059449
+    }
+  ]
+}

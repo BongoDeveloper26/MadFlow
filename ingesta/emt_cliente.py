@@ -150,6 +150,10 @@ class ClienteEMT:
         """Todas las líneas de autobús en servicio en una fecha."""
         return self._enviar("info_lineas", {"fecha": (fecha or date.today()).strftime("%Y%m%d")})
 
+    def paradas_linea(self, linea: str, sentido: int) -> dict:
+        """Paradas de una línea en un sentido (1 = ida, 2 = vuelta), en orden de recorrido."""
+        return self._enviar("paradas_linea", {"linea": linea, "sentido": sentido})
+
     def estaciones_bicimad(self) -> dict:
         """Estado de todas las estaciones de BiciMAD (bicis y anclajes libres)."""
         return self._enviar("estaciones_bicimad")

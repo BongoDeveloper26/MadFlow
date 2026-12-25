@@ -131,3 +131,10 @@ def test_huella_ignora_la_marca_de_tiempo():
     b = {"code": "00", "datetime": "10:01", "data": [1]}
     c = {"code": "00", "datetime": "10:01", "data": [2]}
     assert huella(a) == huella(b) != huella(c)
+
+
+def test_paradas_linea_construye_la_url():
+    cliente, sesion = cliente_con([login_ok(), datos_ok()])
+    cliente.paradas_linea("27", 2)
+    assert sesion.llamadas[1]["url"].endswith("/lines/27/stops/2/")
+    assert sesion.llamadas[1]["metodo"] == "GET"

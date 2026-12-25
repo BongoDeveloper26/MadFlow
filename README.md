@@ -12,8 +12,9 @@ MadFlow recoge los datos de la API oficial de EMT MobilityLabs, los valida al mo
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 0 | Exploración de la API de la EMT | En curso |
-| 1 | Camino mínimo: API -> Kafka -> PostgreSQL | Pendiente |
+| 0 | Exploración de la API de la EMT | Hecha |
+| 1 | Camino mínimo: API -> Kafka -> PostgreSQL | En curso |
+| 1b | Línea interurbana 687 (Collado Villalba - Moncloa): horario GTFS y tiempo real del CRTM | Pendiente |
 | 2 | Calidad de datos: esquemas, validación, cola de errores | Pendiente |
 | 3 | Procesamiento en streaming con Spark | Pendiente |
 | 4 | Almacenamiento: TimescaleDB y data lake en MinIO | Pendiente |
@@ -41,8 +42,8 @@ flowchart LR
 
 | Área | Tecnología |
 |---|---|
-| Fuente de datos | API REST de EMT MobilityLabs |
-| Ingesta | Python · requests |
+| Fuente de datos | API REST de EMT MobilityLabs · CRTM (GTFS y tiempo real) |
+| Ingesta | Python · requests · confluent-kafka |
 | Mensajería | Apache Kafka |
 | Procesamiento | Apache Spark Structured Streaming |
 | Almacenamiento | TimescaleDB · MinIO (Parquet) |
@@ -58,10 +59,16 @@ flowchart LR
 
 ```
 madflow/
+├── docker-compose.yml      Kafka, Kafka UI y PostgreSQL
 ├── ingesta/
-│   ├── configuracion.py    endpoints, credenciales (desde el .env) y parámetros
+│   ├── configuracion.py    endpoints, líneas, topics y credenciales (desde el .env)
 │   ├── emt_cliente.py      cliente de la API: login, token, reintentos
-│   └── explorar_api.py     exploración de la fase 0
+│   ├── explorar_api.py     exploración de la fase 0
+│   ├── descubrir_paradas.py  elige las paradas que vigila MadFlow
+│   └── paradas_seleccionadas.json
+├── scripts/
+│   └── crear_topics.py     crea los topics de Kafka
+├── sql/init/               esquema de PostgreSQL (se aplica al crear el contenedor)
 ├── tests/                  tests con pytest (sin llamar a la API real)
 ├── docs/                   informes y capturas
 ├── .env.example            plantilla de credenciales
@@ -93,6 +100,22 @@ python ingesta/explorar_api.py --paradas 72 1234 --repeticiones 4 --intervalo 30
 ```
 
 La exploración guarda las respuestas en `data/raw/exploracion/` y genera el informe `docs/exploracion_api.md`, con los campos de cada endpoint, la latencia, el límite diario de peticiones y si las llegadas cambian entre consultas.
+
+## Fase 1: infraestructura
+
+Requisito adicional: Docker Desktop.
+
+```powershell
+copy .env.example .env               # si ya lo tenías, añade solo las líneas nuevas
+pip install -r requirements.txt
+docker compose up -d                 # Kafka, Kafka UI y PostgreSQL
+docker compose ps                    # los tres en estado "running" / "healthy"
+python scripts/crear_topics.py       # topics emt.llegadas y emt.bicimad
+python ingesta/descubrir_paradas.py  # elige las paradas de las líneas 27 y 44
+```
+
+- Kafka UI: http://localhost:8085
+- PostgreSQL: `localhost:5433` (usuario y contraseña del `.env`)
 
 ## Autor
 

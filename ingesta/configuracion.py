@@ -43,6 +43,7 @@ ENDPOINTS = {
     "detalle_parada":    ("GET",  "/v1/transport/busemtmad/stops/{parada}/detail/"),
     "info_lineas":       ("GET",  "/v1/transport/busemtmad/lines/info/{fecha}/"),
     "estaciones_bicimad": ("GET", "/v2/transport/bicimad/stations/"),
+    "paradas_linea":     ("GET",  "/v1/transport/busemtmad/lines/{linea}/stops/{sentido}/"),
 }
 
 # Códigos de respuesta de la EMT que significan "todo bien"
@@ -61,3 +62,28 @@ MARGEN_TOKEN = 300            # se renueva el token 5 minutos antes de que caduq
 PARADAS_EXPLORACION = [
     int(p) for p in os.getenv("MADFLOW_PARADAS", "72").split(",") if p.strip()
 ]
+
+# ---------------------------------------------------------------------
+# 4. LÍNEAS QUE SIGUE MADFLOW (fase 1)
+#    De cada línea y sentido se eligen N paradas repartidas a lo largo del recorrido.
+#    Con 2 líneas x 2 sentidos x 3 paradas = 12 paradas consultadas cada minuto
+#    -> 12 x 1.440 = 17.280 peticiones al día (límite: 20.000).
+# ---------------------------------------------------------------------
+LINEAS_EMT = {
+    "27": "Embajadores - Plaza de Castilla (Castellana)",
+    "44": "Callao - Marqués de Viana (pasa por Moncloa)",
+}
+SENTIDOS = (1, 2)
+PARADAS_POR_SENTIDO = 3
+FICHERO_PARADAS = RAIZ / "ingesta" / "paradas_seleccionadas.json"   # lo genera descubrir_paradas.py
+
+# ---------------------------------------------------------------------
+# 5. KAFKA
+#    Un "topic" es una cinta con nombre. Las particiones permiten repartir el trabajo
+#    entre varios consumidores; dentro de una partición el orden se respeta.
+# ---------------------------------------------------------------------
+KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
+TOPICS = {
+    "emt.llegadas": {"particiones": 3, "retencion_horas": 168},   # 7 días
+    "emt.bicimad":  {"particiones": 1, "retencion_horas": 168},
+}
