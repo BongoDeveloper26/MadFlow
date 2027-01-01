@@ -138,3 +138,11 @@ def test_paradas_linea_construye_la_url():
     cliente.paradas_linea("27", 2)
     assert sesion.llamadas[1]["url"].endswith("/lines/27/stops/2/")
     assert sesion.llamadas[1]["metodo"] == "GET"
+
+
+def test_llegadas_ligeras_no_piden_incidencias():
+    cliente, sesion = cliente_con([login_ok(), datos_ok()])
+    cliente.llegadas(62, completo=False)
+    cuerpo = sesion.llamadas[1]["json"]
+    assert cuerpo["Text_IncidencesRequired_YN"] == "N" and cuerpo["Text_StopRequired_YN"] == "N"
+    assert cuerpo["Text_EstimationsRequired_YN"] == "Y"

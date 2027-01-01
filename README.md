@@ -65,9 +65,12 @@ madflow/
 │   ├── emt_cliente.py      cliente de la API: login, token, reintentos
 │   ├── explorar_api.py     exploración de la fase 0
 │   ├── descubrir_paradas.py  elige las paradas que vigila MadFlow
+│   ├── productor_emt.py    EMT -> Kafka cada minuto
+│   ├── consumidor_postgres.py  Kafka -> PostgreSQL
 │   └── paradas_seleccionadas.json
 ├── scripts/
-│   └── crear_topics.py     crea los topics de Kafka
+│   ├── crear_topics.py     crea los topics de Kafka
+│   └── comprobar_pipeline.py  resumen de lo que ha llegado a PostgreSQL
 ├── sql/init/               esquema de PostgreSQL (se aplica al crear el contenedor)
 ├── tests/                  tests con pytest (sin llamar a la API real)
 ├── docs/                   informes y capturas
@@ -101,7 +104,7 @@ python ingesta/explorar_api.py --paradas 72 1234 --repeticiones 4 --intervalo 30
 
 La exploración guarda las respuestas en `data/raw/exploracion/` y genera el informe `docs/exploracion_api.md`, con los campos de cada endpoint, la latencia, el límite diario de peticiones y si las llegadas cambian entre consultas.
 
-## Fase 1: infraestructura
+## Fase 1: camino mínimo (EMT -> Kafka -> PostgreSQL)
 
 Requisito adicional: Docker Desktop.
 
@@ -112,6 +115,10 @@ docker compose up -d                 # Kafka, Kafka UI y PostgreSQL
 docker compose ps                    # los tres en estado "running" / "healthy"
 python scripts/crear_topics.py       # topics emt.llegadas y emt.bicimad
 python ingesta/descubrir_paradas.py  # elige las paradas de las líneas 27 y 44
+python ingesta/productor_emt.py --una-vez   # un ciclo de prueba
+python ingesta/productor_emt.py             # sin parar (Ctrl+C para parar)
+python ingesta/consumidor_postgres.py       # en otra terminal, también sin parar
+python scripts/comprobar_pipeline.py        # ¿están llegando los datos?
 ```
 
 - Kafka UI: http://localhost:8085

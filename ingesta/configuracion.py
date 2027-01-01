@@ -74,7 +74,7 @@ LINEAS_EMT = {
     "44": "Callao - Marqués de Viana (pasa por Moncloa)",
 }
 SENTIDOS = (1, 2)
-PARADAS_POR_SENTIDO = 3
+PARADAS_POR_SENTIDO = 3                  # paradas intermedias (sin contar las cabeceras)
 FICHERO_PARADAS = RAIZ / "ingesta" / "paradas_seleccionadas.json"   # lo genera descubrir_paradas.py
 
 # ---------------------------------------------------------------------
@@ -87,3 +87,23 @@ TOPICS = {
     "emt.llegadas": {"particiones": 3, "retencion_horas": 168},   # 7 días
     "emt.bicimad":  {"particiones": 1, "retencion_horas": 168},
 }
+
+# ---------------------------------------------------------------------
+# 6. PRODUCTOR
+# ---------------------------------------------------------------------
+INTERVALO_SEGUNDOS = int(os.getenv("MADFLOW_INTERVALO", "60"))   # cada cuánto se consulta la EMT
+MARGEN_CUPO = 0.90             # no gastar más del 90 % del límite diario (deja hueco para pruebas)
+CARPETA_LOGS = RAIZ / "logs"
+
+# ---------------------------------------------------------------------
+# 7. POSTGRESQL Y CONSUMIDOR
+# ---------------------------------------------------------------------
+POSTGRES = {
+    "host": os.getenv("POSTGRES_HOST", "localhost"),
+    "port": int(os.getenv("POSTGRES_PORT", "5433")),
+    "dbname": os.getenv("POSTGRES_DB", "madflow"),
+    "user": os.getenv("POSTGRES_USER", "madflow"),
+    "password": os.getenv("POSTGRES_PASSWORD", ""),
+}
+GRUPO_CONSUMIDOR = "madflow-postgres"   # Kafka recuerda por qué mensaje va este grupo
+TAMANO_LOTE = 500                       # mensajes que se leen y guardan de una vez

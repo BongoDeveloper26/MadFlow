@@ -1,5 +1,5 @@
 """Tests de la selección de paradas (sin llamar a la API)."""
-from descubrir_paradas import extraer_paradas, repartir
+from descubrir_paradas import extraer_paradas, intermedias, repartir
 
 
 def test_repartir_incluye_primera_y_ultima():
@@ -31,3 +31,8 @@ def test_extraer_paradas_con_otros_nombres_de_campo():
 
 def test_extraer_paradas_sin_paradas():
     assert extraer_paradas({"data": [{"line": "27"}]}) == []
+
+
+def test_intermedias_quita_cabeceras():
+    assert intermedias([1, 2, 3, 4]) == [2, 3]
+    assert intermedias([1, 2]) == [1, 2]

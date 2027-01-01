@@ -131,13 +131,18 @@ class ClienteEMT:
         """Estado de la API (no necesita token)."""
         return self._enviar("hola", con_token=False)
 
-    def llegadas(self, parada: int, linea: str = "") -> dict:
-        """Buses que llegan a una parada (todas las líneas, o solo una)."""
+    def llegadas(self, parada: int, linea: str = "", completo: bool = True) -> dict:
+        """
+        Buses que llegan a una parada (todas las líneas, o solo una).
+        completo=False no pide la info de la parada ni las incidencias: la respuesta pasa
+        de unos 60 KB a unos pocos KB. Es lo que usa el productor cada minuto.
+        """
+        extra = "Y" if completo else "N"
         cuerpo = {
             "cultureInfo": "ES",
-            "Text_StopRequired_YN": "Y",
+            "Text_StopRequired_YN": extra,
             "Text_EstimationsRequired_YN": "Y",
-            "Text_IncidencesRequired_YN": "Y",
+            "Text_IncidencesRequired_YN": extra,
             "DateTime_Referenced_Incidencies_YYYYMMDD": date.today().strftime("%Y%m%d"),
         }
         return self._enviar("llegadas", {"parada": parada, "linea": f"{linea}/" if linea else ""}, cuerpo=cuerpo)
