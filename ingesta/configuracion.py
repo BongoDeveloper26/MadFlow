@@ -86,6 +86,7 @@ KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
 TOPICS = {
     "emt.llegadas": {"particiones": 3, "retencion_horas": 168},   # 7 días
     "emt.bicimad":  {"particiones": 1, "retencion_horas": 168},
+    "crtm.llegadas": {"particiones": 1, "retencion_horas": 168},
 }
 
 # ---------------------------------------------------------------------
@@ -107,3 +108,21 @@ POSTGRES = {
 }
 GRUPO_CONSUMIDOR = "madflow-postgres"   # Kafka recuerda por qué mensaje va este grupo
 TAMANO_LOTE = 500                       # mensajes que se leen y guardan de una vez
+
+# ---------------------------------------------------------------------
+# 8. CRTM (autobuses interurbanos) - fase 1b
+#    El GTFS (horarios programados) se descarga a mano y se deja en data/gtfs/.
+# ---------------------------------------------------------------------
+LINEAS_CRTM = {
+    "687": "Madrid (Moncloa) - Collado Villalba (Vial Sur)",
+}
+CARPETA_GTFS = RAIZ / "data" / "gtfs"
+FICHERO_GTFS_CRTM = CARPETA_GTFS / "crtm_interurbanos.zip"
+SQL_GTFS = RAIZ / "sql" / "init" / "02_gtfs.sql"
+
+# Tiempo real del CRTM: API que usa la propia web del Consorcio (www.crtm.es/widgets).
+# NO es una API pública documentada: se consulta con moderación (cada 2 minutos) y
+# se identifica con un User-Agent propio. Si deja de funcionar, el GTFS sigue valiendo.
+CRTM_API_URL = os.getenv("CRTM_API_URL", "https://www.crtm.es/widgets/api").rstrip("/")
+CRTM_INTERVALO_SEGUNDOS = int(os.getenv("MADFLOW_CRTM_INTERVALO", "120"))
+CRTM_USER_AGENT = "MadFlow/0.1 (proyecto educativo; github.com/BongoDeveloper26/MadFlow)"

@@ -4,6 +4,8 @@
 -- raw: los datos tal y como llegan de Kafka, una fila por mensaje.
 --      Todavía sin limpiar ni validar (eso es la fase 2).
 --
+-- Todo es IF NOT EXISTS: se puede volver a ejecutar sin romper nada (scripts/aplicar_esquema.py).
+--
 -- Cada fila guarda de qué partición y offset de Kafka viene. La restricción UNIQUE
 -- sobre esas dos columnas hace que, si el consumidor procesa un mensaje dos veces
 -- (por ejemplo, tras un corte), no se dupliquen filas.
@@ -12,7 +14,7 @@
 CREATE SCHEMA IF NOT EXISTS raw;
 
 -- Una fila por bus que se acerca a una parada en cada consulta
-CREATE TABLE raw.llegadas_emt (
+CREATE TABLE IF NOT EXISTS raw.llegadas_emt (
     id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     consultado_en     TIMESTAMPTZ NOT NULL,     -- cuándo preguntamos a la EMT
     parada            INTEGER     NOT NULL,
@@ -29,11 +31,11 @@ CREATE TABLE raw.llegadas_emt (
     UNIQUE (kafka_particion, kafka_offset)
 );
 
-CREATE INDEX ix_llegadas_linea_fecha  ON raw.llegadas_emt (linea, consultado_en);
-CREATE INDEX ix_llegadas_parada_fecha ON raw.llegadas_emt (parada, consultado_en);
+CREATE INDEX IF NOT EXISTS ix_llegadas_linea_fecha  ON raw.llegadas_emt (linea, consultado_en);
+CREATE INDEX IF NOT EXISTS ix_llegadas_parada_fecha ON raw.llegadas_emt (parada, consultado_en);
 
 -- Una fila por estación de BiciMAD en cada consulta
-CREATE TABLE raw.bicimad_estado (
+CREATE TABLE IF NOT EXISTS raw.bicimad_estado (
     id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     consultado_en     TIMESTAMPTZ NOT NULL,
     estacion          INTEGER     NOT NULL,
@@ -51,4 +53,4 @@ CREATE TABLE raw.bicimad_estado (
     UNIQUE (kafka_particion, kafka_offset)
 );
 
-CREATE INDEX ix_bicimad_estacion_fecha ON raw.bicimad_estado (estacion, consultado_en);
+CREATE INDEX IF NOT EXISTS ix_bicimad_estacion_fecha ON raw.bicimad_estado (estacion, consultado_en);

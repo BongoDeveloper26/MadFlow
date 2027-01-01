@@ -20,6 +20,7 @@ import configuracion as cfg  # noqa: E402
 CONSULTAS = {
     "raw.llegadas_emt": "SELECT count(*), min(consultado_en), max(consultado_en), count(DISTINCT consultado_en) FROM raw.llegadas_emt",
     "raw.bicimad_estado": "SELECT count(*), min(consultado_en), max(consultado_en), count(DISTINCT consultado_en) FROM raw.bicimad_estado",
+    "raw.llegadas_crtm": "SELECT count(*), min(consultado_en), max(consultado_en), count(DISTINCT consultado_en) FROM raw.llegadas_crtm",
 }
 
 LINEAS = """

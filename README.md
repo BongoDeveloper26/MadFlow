@@ -13,8 +13,8 @@ MadFlow recoge los datos de la API oficial de EMT MobilityLabs, los valida al mo
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Exploración de la API de la EMT | Hecha |
-| 1 | Camino mínimo: API -> Kafka -> PostgreSQL | En curso |
-| 1b | Línea interurbana 687 (Collado Villalba - Moncloa): horario GTFS y tiempo real del CRTM | Pendiente |
+| 1 | Camino mínimo: API -> Kafka -> PostgreSQL | Hecha |
+| 1b | Línea interurbana 687 (Collado Villalba - Moncloa): horario GTFS y tiempo real del CRTM | En curso |
 | 2 | Calidad de datos: esquemas, validación, cola de errores | Pendiente |
 | 3 | Procesamiento en streaming con Spark | Pendiente |
 | 4 | Almacenamiento: TimescaleDB y data lake en MinIO | Pendiente |
@@ -67,11 +67,14 @@ madflow/
 │   ├── descubrir_paradas.py  elige las paradas que vigila MadFlow
 │   ├── productor_emt.py    EMT -> Kafka cada minuto
 │   ├── consumidor_postgres.py  Kafka -> PostgreSQL
+│   ├── cargar_gtfs.py      horario programado de la 687 (GTFS del CRTM)
+│   ├── productor_crtm.py   tiempo real de la 687 -> Kafka cada 2 minutos
 │   └── paradas_seleccionadas.json
 ├── scripts/
 │   ├── crear_topics.py     crea los topics de Kafka
+│   ├── aplicar_esquema.py  crea las tablas nuevas sin borrar nada
 │   └── comprobar_pipeline.py  resumen de lo que ha llegado a PostgreSQL
-├── sql/init/               esquema de PostgreSQL (se aplica al crear el contenedor)
+├── sql/init/               esquemas de PostgreSQL: raw (datos en bruto) y gtfs (horarios)
 ├── tests/                  tests con pytest (sin llamar a la API real)
 ├── docs/                   informes y capturas
 ├── .env.example            plantilla de credenciales
@@ -123,6 +126,36 @@ python scripts/comprobar_pipeline.py        # ¿están llegando los datos?
 
 - Kafka UI: http://localhost:8085
 - PostgreSQL: `localhost:5433` (usuario y contraseña del `.env`)
+
+## Fase 1b: línea 687 (horario programado)
+
+1. Descarga el GTFS de autobuses interurbanos del CRTM desde [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-791) (botón *Download Latest*).
+2. Guárdalo como `data/gtfs/crtm_interurbanos.zip`.
+3. Carga la línea 687:
+
+```powershell
+python ingesta/cargar_gtfs.py
+```
+
+El horario de un día concreto se consulta en SQL:
+
+```sql
+SELECT * FROM gtfs.horario_del_dia('crtm', '687', current_date) ORDER BY viaje_id, orden;
+```
+
+### Tiempo real
+
+El tiempo real sale de la API que usa la propia web del CRTM para su widget de paradas
+(`www.crtm.es/widgets/api/GetStopsTimes.php`). No es una API pública documentada, así que se
+consulta con moderación: 8 paradas cada 2 minutos y con un User-Agent que identifica el proyecto.
+
+```powershell
+python scripts/aplicar_esquema.py       # crea raw.llegadas_crtm
+python scripts/crear_topics.py          # crea el topic crtm.llegadas
+python ingesta/productor_crtm.py        # otra terminal, sin parar
+```
+
+Datos de horarios: Consorcio Regional de Transportes de Madrid (CRTM), licencia https://www.crtm.es/licencia-de-uso
 
 ## Autor
 

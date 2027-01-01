@@ -41,6 +41,10 @@ COLUMNAS = {
         "consultado_en", "estacion", "nombre", "bicis", "anclajes_libres", "anclajes_total",
         "nivel_ocupacion", "activa", "lon", "lat",
     ]),
+    "crtm.llegadas": ("raw.llegadas_crtm", [
+        "consultado_en", "parada", "parada_nombre", "linea", "sentido", "destino",
+        "expedicion", "vehiculo", "hora_anunciada", "con_segundos",
+    ]),
 }
 
 
@@ -167,14 +171,14 @@ def main():
                 total[t] += n
 
             if time.monotonic() - ultimo_informe >= 60 or args.hasta_vaciar:
-                log.info("Leídos %d | guardados: %d llegadas, %d estaciones | ilegibles %d",
-                         leidos, total["emt.llegadas"], total["emt.bicimad"], malos_total)
+                log.info("Leídos %d | guardados: %d llegadas EMT, %d estaciones, %d llegadas CRTM | ilegibles %d",
+                         leidos, total["emt.llegadas"], total["emt.bicimad"], total["crtm.llegadas"], malos_total)
                 ultimo_informe = time.monotonic()
     finally:
         consumidor.close()
         conexion.close()
-        log.info("Consumidor parado. Total guardado: %d llegadas, %d estaciones",
-                 total["emt.llegadas"], total["emt.bicimad"])
+        log.info("Consumidor parado. Total guardado: %d llegadas EMT, %d estaciones, %d llegadas CRTM",
+                 total["emt.llegadas"], total["emt.bicimad"], total["crtm.llegadas"])
 
 
 if __name__ == "__main__":
